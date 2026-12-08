@@ -1,11 +1,12 @@
 import {
   CJENICI,
   REFERENTNI_DATUM,
+  TRGOVCI,
   USLUGE,
-  USLUZNI_OBJEKTI,
   type CjenikVerzija,
   type Grupa,
   type Sifra,
+  type Trgovac,
   type Usluga,
 } from "@/data/cjenik";
 
@@ -23,8 +24,7 @@ export type StavkaCjenika = {
 
 export type DatotekaCjenika = {
   naziv: string;
-  oznaka: string;
-  adresa: string;
+  trgovac: Trgovac;
   verzija: CjenikVerzija;
   trenutna: boolean;
 };
@@ -92,47 +92,45 @@ export function trenutniCjenik(): CjenikVerzija {
 }
 
 /**
- * Naziv po uputi Ministarstva gospodarstva: oblik objekta_adresa_oznaka_
- * broj pohrane_datum i vrijeme objave. Razmaci i ":" zamijenjeni su s "-"
- * da URL i naziv datoteke rade na svim sustavima.
+ * Naziv po čl. 6. st. 4. Pravilnika o načinu objave cjenika proizvoda
+ * (isti cjenik za sva prodajna mjesta trgovca): OIB, ZA_SVA_PRODAJNA_MJESTA,
+ * naznaka cjenika usluga, broj pohrane i vremenska oznaka objave
+ * GGGGMMDD_SSMM, npr.
+ * 08171969001_ZA_SVA_PRODAJNA_MJESTA_USLUGE_002_20261207_1700.csv
  */
 export function nazivDatoteke(
   verzija: CjenikVerzija,
-  objekt: { oznaka: string; adresa: string },
+  trgovac: Trgovac,
 ): string {
   const [datum, vrijeme] = verzija.objavljeno.split("T");
-  const [y, m, d] = datum.split("-");
   return [
-    "autoskola",
-    objekt.adresa.trim().replace(/\s+/g, "-"),
-    objekt.oznaka,
+    trgovac.oib,
+    "ZA_SVA_PRODAJNA_MJESTA",
+    "USLUGE",
     pad(verzija.brojPohrane, 3),
-    `${d}.${m}.${y}`,
-    vrijeme.replace(":", "-"),
+    datum.replaceAll("-", ""),
+    vrijeme.replace(":", ""),
   ].join("_") + ".csv";
 }
 
 export function sveDatoteke(): DatotekaCjenika[] {
   const trenutna = trenutniCjenik();
   return CJENICI.flatMap((verzija) =>
-    USLUZNI_OBJEKTI.map((objekt) => ({
-      naziv: nazivDatoteke(verzija, objekt),
-      oznaka: objekt.oznaka,
-      adresa: objekt.adresa,
+    TRGOVCI.map((trgovac) => ({
+      naziv: nazivDatoteke(verzija, trgovac),
+      trgovac,
       verzija,
       trenutna: verzija === trenutna,
     })),
   );
 }
 
+/** Redoslijed stupaca po čl. 3. st. 3. i 4. Pravilnika (cjenik usluga). */
 const CSV_ZAGLAVLJE = [
-  "Šifra",
   "Naziv usluge",
   "Maloprodajna cijena (EUR)",
   "Posebni oblik prodaje",
-  "Naziv posebnog oblika prodaje",
   "Bazna cijena (EUR)",
-  "Datum bazne cijene",
 ];
 
 function csvPolje(v: string): string {
@@ -147,13 +145,10 @@ export function generirajCsv(verzija: CjenikVerzija): string {
       s.bazna
         ? [
             [
-              s.sifra,
               s.naziv,
               formatCsvIznos(s.cijena),
               s.akcija ? "DA" : "NE",
-              s.akcija ?? "",
               formatCsvIznos(s.bazna.iznos),
-              formatDatum(s.bazna.datum),
             ],
           ]
         : [],

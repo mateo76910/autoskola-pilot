@@ -28,7 +28,9 @@ function DatotekaLink({ d }: { d: DatotekaCjenika }) {
 export default function Page() {
   const datoteke = sveDatoteke();
   const trenutne = datoteke.filter((d) => d.trenutna);
-  const arhiva = datoteke.filter((d) => !d.trenutna).reverse();
+  const arhiva = datoteke
+    .filter((d) => !d.trenutna)
+    .sort((a, b) => b.verzija.brojPohrane - a.verzija.brojPohrane);
 
   return (
     <div className="max-w-4xl mx-auto px-6 md:px-8 pt-32 pb-24">
@@ -39,8 +41,9 @@ export default function Page() {
         Cjenik usluga u strojno čitljivom obliku
       </h1>
       <p className="mt-4 text-on-surface-variant leading-relaxed">
-        Važeći cjenik usluga objavljen je u CSV formatu za svaki naš uslužni
-        objekt. Uz maloprodajnu cijenu svake usluge navedena je i bazna cijena,
+        Važeći cjenik usluga objavljen je u CSV formatu, zasebno za svaku
+        tvrtku i njezino prodajno mjesto. Uz maloprodajnu cijenu svake usluge
+        navedena je i bazna cijena,
         odnosno cijena koja je vrijedila {formatDatum(REFERENTNI_DATUM)}{" "}
         Pregled cijena dostupan je i u{" "}
         <Link href="/#cjenik" className="text-primary font-bold underline">
@@ -62,7 +65,12 @@ export default function Page() {
               key={d.naziv}
               className="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm"
             >
-              <div className="font-bold text-on-surface">{d.adresa}</div>
+              <div className="font-bold text-on-surface">
+                {d.trgovac.naziv}
+              </div>
+              <div className="text-sm text-on-surface-variant">
+                {d.trgovac.adresa}
+              </div>
               <div className="mt-2">
                 <DatotekaLink d={d} />
               </div>
@@ -83,7 +91,7 @@ export default function Page() {
           <ul className="mt-4 grid gap-3">
             {arhiva.map((d) => (
               <li key={d.naziv} className="text-sm text-on-surface-variant">
-                {formatObjavljeno(d.verzija.objavljeno)} · {d.adresa}
+                {formatObjavljeno(d.verzija.objavljeno)} · {d.trgovac.naziv}
                 <br />
                 <DatotekaLink d={d} />
               </li>
@@ -94,9 +102,8 @@ export default function Page() {
 
       <p className="mt-12 text-xs text-on-surface-variant leading-relaxed">
         Format: CSV, UTF-8, razdjelnik „;”, decimalni zarez, iznosi u eurima.
-        Stupci: šifra, naziv usluge, maloprodajna cijena, posebni oblik prodaje
-        (DA/NE), naziv posebnog oblika prodaje, bazna cijena, datum bazne
-        cijene.
+        Stupci: naziv usluge, maloprodajna cijena, posebni oblik prodaje
+        (DA/NE), bazna cijena.
       </p>
     </div>
   );

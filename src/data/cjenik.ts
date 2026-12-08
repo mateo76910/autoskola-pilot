@@ -2,15 +2,18 @@
  * Cjenik usluga — jedini izvor cijena za web stranicu i strojno čitljive
  * CSV cjenike (/cjenik/).
  *
- * Pravni okvir (od 17.11.2026.): Zakon o zaštiti potrošača i pravilnici o
- * isticanju bazne cijene i o načinu objave cjenika. Za usluge je bazna cijena
- * cijena koja je vrijedila 10.9.2026. (bez akcija i posebnih uvjeta prodaje)
- * i ističe se uz svaku cijenu, čak i kad je jednaka trenutnoj.
+ * Pravni okvir (od 17.11.2026.): Zakon o zaštiti potrošača, Pravilnik o
+ * isticanju bazne cijene i Pravilnik o načinu objave cjenika proizvoda
+ * (NN 132/2026). Za usluge je bazna cijena cijena koja je vrijedila
+ * 10.9.2026. (bez akcija i posebnih uvjeta prodaje) i ističe se uz svaku
+ * cijenu, čak i kad je jednaka trenutnoj. Popusti za oblik plaćanja izuzeti
+ * su od bazne cijene i objave cjenika (čl. 4. st. 2. t. 1. Pravilnika).
  *
  * PROMJENA CIJENE: ne mijenjaj postojeću verziju — dodaj novu na kraj
  * CJENICI (sljedeći brojPohrane, objavljeno = vrijeme objave) i promijeni
  * samo cijene koje se mijenjaju. Bazna cijena u USLUGE se NE mijenja.
- * Stare verzije moraju ostati javno dostupne najmanje 30 dana.
+ * Novi cjenik mora biti objavljen najkasnije do 11:00 na dan promjene
+ * (čl. 3. st. 5.); zamijenjeni ostaje dostupan još najmanje 15 dana (st. 6.).
  *
  * NOVA USLUGA (uvedena nakon 10.9.2026.): bazna = cijena prvog dana ponude,
  * baznaDatum = taj datum (obvezno se ističe uz cijenu).
@@ -41,7 +44,7 @@ export type Usluga = {
 
 export const USLUGE = [
   { sifra: "B", grupa: "B", kategorija: "B", posjeduje: "/", bazna: 179000 },
-  { sifra: "B-POPUST", grupa: "B", kategorija: "B (uz popust od 10% na jednokratno plaćanje)", posjeduje: "/", bazna: 161100, bezBazne: true },
+  { sifra: "B-POPUST", grupa: "B", kategorija: "B (uz popust od 5% na jednokratno plaćanje)", posjeduje: "/", bazna: 161100, bezBazne: true },
   { sifra: "B-A1", grupa: "B", kategorija: "B", posjeduje: "A1", bazna: 140400 },
   { sifra: "BE-B", grupa: "B", kategorija: "BE", posjeduje: "B", bazna: 73000 },
   { sifra: "AM", grupa: "A", kategorija: "AM", posjeduje: "/", bazna: 99000 },
@@ -66,7 +69,10 @@ export type CjenikVerzija = {
   objavljeno: string;
   /** Trenutne cijene u centima; usluga bez cijene nije u ponudi u toj verziji. */
   cijene: Partial<Record<Sifra, number>>;
-  /** Usluge na akciji: naziv posebnog oblika prodaje (npr. "Black Friday"). */
+  /**
+   * Usluge na akciji (posebni oblik prodaje). U CSV ide samo DA/NE; naziv
+   * (npr. "Black Friday") je za vlastitu evidenciju.
+   */
   akcije?: Partial<Record<Sifra, string>>;
 };
 
@@ -81,16 +87,27 @@ export const CJENICI: CjenikVerzija[] = [
     // Cijene se nisu mijenjale od 10.9.2026.
     cijene: cijeneNaReferentniDatum,
   },
-  // Primjer sljedeće promjene:
-  // {
-  //   brojPohrane: 2,
-  //   objavljeno: "2027-01-02T07:30",
-  //   cijene: { ...cijeneNaReferentniDatum, B: 170000 },
-  // },
+  {
+    brojPohrane: 2,
+    objavljeno: "2026-12-08T11:15",
+    cijene: {
+      ...cijeneNaReferentniDatum,
+      B: 188000,
+      "B-POPUST": 178600, // 5% popusta na jednokratno plaćanje
+      "B-A1": 145400,
+    },
+  },
 ];
 
-/** Uslužni objekti — za svaki se objavljuje zasebna datoteka cjenika. */
-export const USLUZNI_OBJEKTI = [
-  { oznaka: "U-01", adresa: "Kolodvorska 83 Osijek" },
-  { oznaka: "U-02", adresa: "Drinska 93 Osijek" },
+/**
+ * Trgovci (pružatelji usluge). Svaki objavljuje svoju CSV datoteku s istim
+ * cijenama. Svaki ima jedno prodajno mjesto, pa naziv datoteke ide po
+ * čl. 6. st. 4. Pravilnika: OIB_ZA_SVA_PRODAJNA_MJESTA_... Ako trgovac dobije
+ * više lokacija s različitim cijenama, svaka treba svoju datoteku (st. 3.).
+ */
+export const TRGOVCI = [
+  { naziv: "Autoškola Pilot d.o.o.", oib: "08171969001", adresa: "Kolodvorska 83, Osijek" },
+  { naziv: "Pilotos d.o.o.", oib: "21487537087", adresa: "Drinska 93, Osijek" },
 ] as const;
+
+export type Trgovac = (typeof TRGOVCI)[number];
