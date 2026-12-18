@@ -44,7 +44,6 @@ export type Usluga = {
 
 export const USLUGE = [
   { sifra: "B", grupa: "B", kategorija: "B", posjeduje: "/", bazna: 179000 },
-  { sifra: "B-POPUST", grupa: "B", kategorija: "B (uz popust od 5% na jednokratno plaćanje)", posjeduje: "/", bazna: 161100, bezBazne: true },
   { sifra: "B-A1", grupa: "B", kategorija: "B", posjeduje: "A1", bazna: 140400 },
   { sifra: "BE-B", grupa: "B", kategorija: "BE", posjeduje: "B", bazna: 73000 },
   { sifra: "AM", grupa: "A", kategorija: "AM", posjeduje: "/", bazna: 99000 },
@@ -93,7 +92,6 @@ export const CJENICI: CjenikVerzija[] = [
     cijene: {
       ...cijeneNaReferentniDatum,
       B: 188000,
-      "B-POPUST": 178600, // 5% popusta na jednokratno plaćanje
       "B-A1": 145400,
     },
   },

@@ -109,8 +109,7 @@ export default function Pricing() {
             Cjenik
           </h2>
           <p className="text-on-surface-variant max-w-2xl mx-auto mt-4">
-            Transparentne cijene bez skrivenih troškova. Na jednokratno plaćanje
-            B kategorije odobravamo popust od 5%.
+            Transparentne cijene bez skrivenih troškova.
           </p>
         </div>
 
@@ -127,9 +126,7 @@ export default function Pricing() {
                 </h3>
               </div>
               <p className="text-on-surface-variant text-sm">
-                Obuku možete platiti odjednom ili na rate bez kamata. Uz
-                jednokratnu uplatu B kategorije odobravamo dodatni popust od{" "}
-                <span className="font-bold text-primary">5%</span>.
+                Obuku možete platiti odjednom ili na rate bez kamata.
               </p>
             </div>
             <div className="flex-1 overflow-x-auto">
